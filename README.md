@@ -19,20 +19,23 @@ React + Vite + Cloudflare Pages Functions อ่านข้อมูลจา�
 ```bash
 npm install
 cp .dev.vars.example .dev.vars    # แล้วใส่ SHEET_ID และ GOOGLE_SA_KEY (JSON บรรทัดเดียว)
-npm run dev:api                   # terminal 1: build + รัน functions ที่ :8788
+npm run dev:api                   # terminal 1: build + รัน worker ที่ :8788
 npm run dev                       # terminal 2: หน้าเว็บ http://localhost:5173 (ส่ง /api ไป :8788)
 ```
 แปลง key เป็นบรรทัดเดียว: `node -e "console.log(JSON.stringify(require('./key.json')))"`
 
-## 3. Deploy Cloudflare Pages
-- เชื่อม GitHub repo → Build command `npm run build` · Output `dist`
-- Settings → Variables and Secrets (Production) เพิ่มเป็น **Secret**:
-  - `GOOGLE_SA_KEY` = เนื้อหาไฟล์ key JSON ทั้งไฟล์
+## 3. Deploy Cloudflare Workers
+- Workers & Pages → Create → Workers → Import a repository → เลือก repo
+- Build command `npm run build` · Deploy command `npx wrangler deploy`
+- ชื่อ Worker ต้องตรงกับ `name` ใน `wrangler.toml` (`pwa-water-quality`)
+- Settings → Variables and Secrets เพิ่มเป็น **Secret**:
+  - `GOOGLE_SA_KEY` = เนื้อหาไฟล์ key JSON ทั้งไฟล์ (บรรทัดเดียว ไม่ต้องมี ' ครอบ)
   - `SHEET_ID` = ID ของชีต
-  - `SHEET_RANGE` (ไม่บังคับ) ค่าเริ่มต้น `A3:E` = แท็บแรก
-- Deploy ใหม่หลังเพิ่ม secret
+  - `SHEET_RANGE` / `METALS_RANGE` (ไม่บังคับ)
+- หรือ deploy จากเครื่อง: `npx wrangler login` แล้ว `npm run deploy`
+  และตั้ง secret ด้วย `npx wrangler secret put GOOGLE_SA_KEY`
 
-หรือใช้คำสั่ง: `npx wrangler pages secret put GOOGLE_SA_KEY`
+โครงสร้าง: `worker/index.js` รับทุก request → `/api/water` ไปที่ `functions/api/water.js` ส่วนอื่นเสิร์ฟไฟล์จาก `dist/`
 
 ## ตั้งค่าอื่น
 - ชื่อพารามิเตอร์ / เกณฑ์มาตรฐาน: `src/config.js`
@@ -42,4 +45,3 @@ npm run dev                       # terminal 2: หน้าเว็บ http://
 ## รูปแบบข้อมูลในชีต
 A วันที่ · B สถานี · C ความขุ่น · D pH · E คลอรีน (น้ำประปาถังน้ำใส)
 วันที่รองรับวันที่จริงของ Sheets หรือข้อความ `27 พ.ย. 26`, `2 ธ.ค. 69`, `2/12/2569` (ปี 2 หลัก: 00–49 = ค.ศ., 50–99 = พ.ศ.)
-"# pwa-water-quality" 
