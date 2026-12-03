@@ -1,0 +1,7 @@
+node_modules
+dist
+.wrangler
+# ห้าม push key ขึ้น GitHub
+.dev.vars
+*.key.json
+service-account*.json
